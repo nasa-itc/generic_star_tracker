@@ -46,13 +46,14 @@ end
 ##   Invalid ground command, confirm bad lengths and codes are rejected
 ##
 GENERIC_STAR_TRACKER_TEST_LOOP_COUNT.times do |n|
-    # Bad length
+    # Bad length: cFS v7 CI_LAB drops it before it reaches the app (expect its EID 8 event),
+    # so neither the app's command counter nor its error counter changes
     cmd_cnt = tlm("GENERIC_STAR_TRACKER GENERIC_STAR_TRACKER_HK_TLM CMD_COUNT")
     cmd_err_cnt = tlm("GENERIC_STAR_TRACKER GENERIC_STAR_TRACKER_HK_TLM CMD_ERR_COUNT")
-    cmd("GENERIC_STAR_TRACKER GENERIC_STAR_TRACKER_NOOP_CC with CCSDS_LENGTH #{n+2}") # Note +2 due to CCSDS already being +1
+    cmd_expect_ci_lab_len_drop("GENERIC_STAR_TRACKER GENERIC_STAR_TRACKER_NOOP_CC with CCSDS_LENGTH #{n+2}") # Note +2 due to CCSDS already being +1
     get_generic_star_tracker_hk()
     check("GENERIC_STAR_TRACKER GENERIC_STAR_TRACKER_HK_TLM CMD_COUNT == #{cmd_cnt}")
-    check("GENERIC_STAR_TRACKER GENERIC_STAR_TRACKER_HK_TLM CMD_ERR_COUNT == #{cmd_err_cnt+1}")
+    check("GENERIC_STAR_TRACKER GENERIC_STAR_TRACKER_HK_TLM CMD_ERR_COUNT == #{cmd_err_cnt}")
 end
 
 for n in 6..(5 + GENERIC_STAR_TRACKER_TEST_LOOP_COUNT)
